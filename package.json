@@ -1,0 +1,12 @@
+{
+  "name": "nithin-voice",
+  "version": "1.0.0",
+  "description": "A small voice agent platform: create agents, talk to them in the browser, save leads",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  }
+}

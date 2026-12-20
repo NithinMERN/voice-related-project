@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nithin Voice</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <p class="brand">Nithin Voice</p>
+  <nav aria-label="Main">
+    <button data-page="agents">Agents</button>
+    <button data-page="customers">Customers</button>
+    <button data-page="calls">Calls</button>
+    <button data-page="leads">Leads</button>
+    <button data-page="settings">Settings</button>
+  </nav>
+</header>
+<p id="notice" role="status" hidden></p>
+
+<main>
+  <section id="agents" class="page agent-page" hidden>
+    <form id="agent-form" autocomplete="off">
+      <div class="row head">
+        <h1>Agent</h1>
+        <label class="inline">Open <select id="agent-pick"></select></label>
+        <button type="button" class="plain" id="agent-new">New agent</button>
+      </div>
+      <div class="two">
+        <label>Agent name <input name="name" required maxlength="60"></label>
+        <label>Business name <input name="business" required maxlength="80"></label>
+        <label>Language <select name="language"></select></label>
+        <label>Voice <select name="voice"></select></label>
+      </div>
+      <p class="hint" id="voice-hint"></p>
+      <label>Welcome message <textarea name="welcome" rows="2" required maxlength="500"></textarea></label>
+      <label>Instructions <textarea name="prompt" rows="18" required></textarea></label>
+      <p class="hint">Use the customer list in your instructions: <span id="variables"></span></p>
+      <fieldset>
+        <legend>Details to save after each call</legend>
+        <p class="hint">Name, reason, summary and call back time are always saved. Add anything else you need.</p>
+        <div id="fields"></div>
+        <button type="button" class="plain" id="field-add">Add a detail</button>
+      </fieldset>
+      <div class="row">
+        <button class="primary" id="agent-save">Save agent</button>
+        <button type="button" class="plain danger" id="agent-delete">Delete agent</button>
+        <span id="agent-state" class="hint"></span>
+      </div>
+    </form>
+
+    <aside class="booth" aria-label="Test call">
+      <div class="sign">
+        <p class="sign-business" id="sign-business"></p>
+        <p class="sign-agent" id="sign-agent"></p>
+      </div>
+      <ol class="lamps" id="lamps">
+        <li data-state="listening">Listen</li>
+        <li data-state="thinking">Think</li>
+        <li data-state="speaking">Speak</li>
+      </ol>
+      <div class="booth-body">
+        <div id="caller">
+          <label>Who is calling? <select id="caller-pick"></select></label>
+          <label id="caller-number">Their number <input id="caller-phone" value="+910000009999" inputmode="tel"></label>
+        </div>
+        <p id="call-note" class="hint" role="status"></p>
+        <div id="talk" aria-live="polite"></div>
+        <form id="type-form" hidden>
+          <input id="type-text" aria-label="Type instead of speaking" placeholder="Or type here" maxlength="2000">
+          <button class="plain">Send</button>
+        </form>
+        <div class="row">
+          <button class="primary call" id="call-start">Start call</button>
+          <button class="plain" id="call-interrupt" hidden>Interrupt</button>
+          <button class="primary hang" id="call-end" hidden>End call</button>
+          <span id="call-time" class="time" hidden>0:00</span>
+        </div>
+      </div>
+    </aside>
+  </section>
+
+  <section id="customers" class="page" hidden>
+    <div class="row head">
+      <h1>Customers</h1>
+      <label class="button plain">Upload CSV <input type="file" id="customer-file" accept=".csv,text/csv" hidden></label>
+    </div>
+    <p class="hint">A caller whose number is in this list is a known customer. Uploading a file replaces the list. The file needs a column named contact_number.</p>
+    <div class="table" id="customer-table"></div>
+  </section>
+
+  <section id="calls" class="page" hidden>
+    <div class="row head"><h1>Calls</h1><a class="button plain" href="/download/calls.xlsx">Download Excel</a></div>
+    <div id="call-list"></div>
+  </section>
+
+  <section id="leads" class="page" hidden>
+    <div class="row head"><h1>Leads</h1><a class="button plain" href="/download/leads.xlsx">Download Excel</a></div>
+    <p class="hint">New callers who are interested and agreed to a call back.</p>
+    <div class="table" id="lead-table"></div>
+  </section>
+
+  <section id="settings" class="page narrow" hidden>
+    <h1>Settings</h1>
+    <form id="settings-form" autocomplete="off">
+      <label>AI service <select name="provider"></select></label>
+      <label>AI key <input name="key" type="password" autocomplete="off" spellcheck="false"></label>
+      <p class="hint" id="key-help"></p>
+      <label>Model <input name="model" spellcheck="false"></label>
+      <div class="row"><button class="primary">Test and save</button><span id="settings-state" class="hint"></span></div>
+    </form>
+    <p class="hint">The key is kept in the data folder on this computer. Do not share that folder. Free AI services may use what is said to improve their products, so test with invented details only.</p>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
