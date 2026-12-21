@@ -120,3 +120,12 @@ test('only this computer can use the app, and private files stay private', async
   assert.equal(await status({ path: '/../server.js' }), 404);
   assert.equal(await status({ path: '/' }), 200);
 });
+
+test('Nithin Business portfolio page and styles are served', async () => {
+  const page = await fetch(`http://127.0.0.1:${port}/portfolio.html`);
+  assert.equal(page.status, 200);
+  assert.match(await page.text(), /Nithin Business/);
+  const styles = await fetch(`http://127.0.0.1:${port}/portfolio.css`);
+  assert.equal(styles.status, 200);
+  assert.match(styles.headers.get('content-type'), /text\/css/);
+});

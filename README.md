@@ -9,9 +9,9 @@ You need Node.js 18 or newer. Get the LTS version from https://nodejs.org
 1. Open this folder in VS Code.
 2. Open Terminal > New Terminal.
 3. Type `node server.js` and press Enter. On Windows you can also double-click `start.bat`.
-4. Open http://localhost:3000 in Microsoft Edge or Google Chrome.
+4. Open http://localhost:3000 in Microsoft Edge or Google Chrome. The Nithin Business portfolio is at http://localhost:3000/portfolio.html.
 5. Open Settings, paste a free key from https://aistudio.google.com/apikey, and choose Test and save.
-6. Open Agents, choose who is calling, and click Start call. Allow the microphone.
+6. Open Agent Studio, edit an agent, and use the test call panel to start a call. Allow the microphone.
 
 There is nothing to install with npm.
 
@@ -44,6 +44,8 @@ When the call ends, the AI reads the transcript and fills in the summary and det
 | `lib/samples.js` | The first agent and five invented customers |
 | `public/voice.js` | Listening and speaking in the browser |
 | `public/app.js` | The screens |
+| `public/portfolio.html` | Nithin Business product portfolio page |
+| `public/portfolio.css` | Portfolio page styles |
 | `test/app.test.js` | Automatic tests. Run `npm test` |
 
 Your key and data are in the `data` folder, which is created the first time you start. Never share or upload that folder. Delete it to start again.
