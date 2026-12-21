@@ -12,18 +12,109 @@
 </head>
 <body>
 <header class="top">
-  <p class="brand">Nithin Voice</p>
+  <a class="brand" href="#studio">Nithin <span>Voice</span></a>
+  <div class="workspace-label">
+    <span class="workspace-mark">N</span>
+    <span><strong>Nithin Business</strong><small>Local workspace</small></span>
+  </div>
   <nav aria-label="Main">
-    <button data-page="agents">Agents</button>
-    <button data-page="customers">Customers</button>
-    <button data-page="calls">Calls</button>
+    <p class="nav-label">BUILD</p>
+    <button data-page="studio">Agent Studio</button>
+    <button class="planned-nav" type="button" disabled>Workflows <span>Planned</span></button>
+    <button class="planned-nav" type="button" disabled>Knowledge base <span>Planned</span></button>
+    <p class="nav-label">DEPLOY</p>
+    <button class="planned-nav" type="button" disabled>Campaigns <span>Planned</span></button>
+    <button class="planned-nav" type="button" disabled>Phone numbers <span>Planned</span></button>
+    <p class="nav-label">MONITOR</p>
+    <button data-page="dashboard">Analytics</button>
+    <button data-page="calls">Call history</button>
     <button data-page="leads">Leads</button>
-    <button data-page="settings">Settings</button>
+    <p class="nav-label">WORKSPACE</p>
+    <button data-page="customers">Customers</button>
   </nav>
+  <div class="sidebar-bottom">
+    <button data-page="settings">Settings</button>
+    <a class="portfolio-link" href="/portfolio.html">Nithin Business portfolio</a>
+    <p class="sidebar-footnote">Private local demo</p>
+  </div>
 </header>
 <p id="notice" role="status" hidden></p>
 
 <main>
+  <section id="studio" class="page studio-page" hidden>
+    <div class="row head studio-title">
+      <div>
+        <p class="eyebrow">BUILD</p>
+        <h1>Agent Studio</h1>
+        <p class="hint">Create, configure, and test your browser-based voice assistants.</p>
+      </div>
+      <span class="workspace-status"><i></i> Local workspace</span>
+    </div>
+    <section class="studio-builder">
+      <label for="studio-brief">What should your assistant do?</label>
+      <textarea id="studio-brief" rows="4" maxlength="1200" placeholder="Describe the job, for example: answer questions about our services and collect callback requests."></textarea>
+      <div class="row builder-actions">
+        <p class="hint">Start with a short description. You can edit the agent’s full instructions before saving.</p>
+        <button type="button" class="primary" id="studio-build">Start building</button>
+      </div>
+    </section>
+    <div class="studio-list-head">
+      <div>
+        <h2>Your agents</h2>
+        <p class="hint" id="studio-agent-count"></p>
+      </div>
+      <div class="row">
+        <label class="studio-search">Search agents <input id="studio-search" type="search" placeholder="Find an agent"></label>
+        <button type="button" class="plain" id="studio-new">New agent</button>
+      </div>
+    </div>
+    <div id="studio-agents" class="studio-agent-list"></div>
+  </section>
+
+  <section id="dashboard" class="page dashboard-page" hidden>
+    <div class="row head">
+      <div>
+        <h1>Business overview</h1>
+        <p class="hint">A quick view of your voice agents, calls, and leads.</p>
+      </div>
+      <button type="button" class="primary" data-page="agents">Open agents</button>
+    </div>
+    <div class="dashboard-stats" id="dashboard-stats"></div>
+    <div class="dashboard-grid">
+      <section class="dashboard-card activity-card">
+        <div class="row card-head">
+          <div>
+            <h2>Call activity</h2>
+            <p class="hint">Calls and leads over the last seven days</p>
+          </div>
+          <a class="plain button" href="#calls">View calls</a>
+        </div>
+        <div id="activity-chart" class="activity-chart"></div>
+        <div class="activity-legend"><span><i class="legend-calls"></i> Calls</span><span><i class="legend-leads"></i> Leads</span></div>
+      </section>
+      <section class="dashboard-card pipeline-card">
+        <div class="row card-head">
+          <div>
+            <h2>Lead pipeline</h2>
+            <p class="hint">Follow-up progress</p>
+          </div>
+          <a class="plain button" href="#leads">View leads</a>
+        </div>
+        <div id="lead-pipeline" class="lead-pipeline"></div>
+      </section>
+      <section class="dashboard-card recent-card">
+        <div class="row card-head">
+          <div>
+            <h2>Recent calls</h2>
+            <p class="hint">Your latest conversations</p>
+          </div>
+          <a class="plain button" href="#calls">All calls</a>
+        </div>
+        <div id="recent-calls"></div>
+      </section>
+    </div>
+  </section>
+
   <section id="agents" class="page agent-page" hidden>
     <form id="agent-form" autocomplete="off">
       <div class="row head">
@@ -96,6 +187,18 @@
 
   <section id="calls" class="page" hidden>
     <div class="row head"><h1>Calls</h1><a class="button plain" href="/download/calls.xlsx">Download Excel</a></div>
+    <div class="call-filters">
+      <label class="call-search">Search calls <input id="call-search" type="search" placeholder="Caller, number, agent, or transcript"></label>
+      <label>Agent <select id="call-agent-filter"><option value="">All agents</option></select></label>
+      <label>Date range
+        <select id="call-period-filter">
+          <option value="0">All time</option>
+          <option value="30">Last 30 days</option>
+          <option value="7">Last 7 days</option>
+        </select>
+      </label>
+    </div>
+    <p id="calls-result-count" class="hint" aria-live="polite"></p>
     <div id="call-list"></div>
   </section>
 

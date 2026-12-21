@@ -58,18 +58,25 @@ function tableOf(headings, rows) {
 
 // ---------- Pages ----------
 
-const PAGES = ['agents', 'customers', 'calls', 'leads', 'settings'];
+const PAGES = ['studio', 'dashboard', 'agents', 'customers', 'calls', 'leads', 'settings'];
 function showPage() {
-  const page = PAGES.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'agents';
+  const page = PAGES.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'studio';
+  const activePage = page === 'agents' ? 'studio' : page;
   for (const name of PAGES) {
     $(name).hidden = name !== page;
-    const tab = document.querySelector(`nav [data-page=${name}]`);
-    if (name === page) tab.setAttribute('aria-current', 'page'); else tab.removeAttribute('aria-current');
+    for (const tab of document.querySelectorAll(`.top [data-page="${name}"]`)) {
+      if (name === activePage) tab.setAttribute('aria-current', 'page'); else tab.removeAttribute('aria-current');
+    }
   }
 }
-document.querySelector('nav').onclick = (event) => {
-  if (event.target.dataset.page) location.hash = event.target.dataset.page;
-};
+document.querySelector('.top').addEventListener('click', (event) => {
+  const target = event.target.closest('[data-page]');
+  if (target && !target.disabled) location.hash = target.dataset.page;
+});
+document.querySelector('main').addEventListener('click', (event) => {
+  const target = event.target.closest('[data-page]');
+  if (target && !target.disabled) location.hash = target.dataset.page;
+});
 window.addEventListener('hashchange', showPage);
 window.addEventListener('beforeunload', (event) => { if (unsaved || call) event.preventDefault(); });
 
@@ -106,6 +113,157 @@ function drawSign() {
   $('sign-agent').textContent = `${form.name.value || 'Your agent'} answers`;
 }
 
+function drawDashboard() {
+  const calls = data.calls;
+  const leads = data.leads;
+  const stats = [
+    ['Voice agents', data.agents.length, 'Ready to handle calls'],
+    ['Total calls', calls.length, 'Recorded conversations'],
+    ['New leads', leads.length, 'Interested callers saved'],
+    ['Lead rate', `${calls.length ? Math.round((leads.length / calls.length) * 100) : 0}%`, 'Leads per recorded call']
+  ];
+  $('dashboard-stats').replaceChildren(...stats.map(([label, value, note]) =>
+    el('article', { className: 'stat-card' },
+      el('p', { className: 'stat-label', textContent: label }),
+      el('p', { className: 'stat-value', textContent: String(value) }),
+      el('p', { className: 'hint', textContent: note }))));
+
+  const today = new Date();
+  const days = Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(today);
+    date.setDate(today.getDate() - (6 - index));
+    const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    return {
+      key,
+      label: date.toLocaleDateString('en-IN', { weekday: 'short' }),
+      calls: 0,
+      leads: 0
+    };
+  });
+  const byDay = new Map(days.map((day) => [day.key, day]));
+  for (const item of calls) {
+    const date = new Date(item.time);
+    if (Number.isNaN(date.getTime())) continue;
+    const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    const day = byDay.get(key);
+    if (day) day.calls += 1;
+  }
+  for (const lead of leads) {
+    const date = new Date(lead.time);
+    if (Number.isNaN(date.getTime())) continue;
+    const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    const day = byDay.get(key);
+    if (day) day.leads += 1;
+  }
+  const maxActivity = Math.max(1, ...days.flatMap((day) => [day.calls, day.leads]));
+  $('activity-chart').replaceChildren(...days.map((day) =>
+    el('div', { className: 'activity-day', ariaLabel: `${day.label}: ${day.calls} calls, ${day.leads} leads` },
+      el('div', { className: 'activity-bars' },
+        el('span', { className: 'activity-bar calls-bar', style: `--bar-height: ${day.calls ? Math.max(8, (day.calls / maxActivity) * 100) : 0}%` }),
+        el('span', { className: 'activity-bar leads-bar', style: `--bar-height: ${day.leads ? Math.max(8, (day.leads / maxActivity) * 100) : 0}%` })),
+      el('span', { className: 'activity-label', textContent: day.label }))));
+
+  $('lead-pipeline').replaceChildren(...data.leadStatuses.map((status) => {
+    const count = leads.filter((lead) => lead.status === status).length;
+    return el('div', { className: 'pipeline-row' },
+      el('span', { className: `pipeline-dot status-${status.toLowerCase()}` }),
+      el('span', { textContent: status }),
+      el('strong', { textContent: String(count) }));
+  }));
+
+  const recent = calls.slice(0, 5);
+  if (!recent.length) {
+    $('recent-calls').replaceChildren(el('p', {
+      className: 'empty',
+      textContent: 'No calls yet. Start a test call from Agents to see activity here.'
+    }));
+    return;
+  }
+  $('recent-calls').replaceChildren(el('div', { className: 'recent-list' }, ...recent.map((item) =>
+    el('article', { className: 'recent-item' },
+      el('div', {},
+        el('strong', { textContent: item.name || 'Unknown caller' }),
+        el('p', { className: 'hint', textContent: `${item.agent} · ${when(item.time)}` })),
+      el('span', { className: `call-status${item.needsReview ? ' needs-review' : ''}`,
+        textContent: item.needsReview ? 'Review' : item.customerType })))));
+}
+
+function drawStudioAgents() {
+  const query = $('studio-search').value.trim().toLocaleLowerCase();
+  const agents = data.agents.filter((item) =>
+    `${item.name} ${item.business} ${data.languages[item.language] ?? item.language}`.toLocaleLowerCase().includes(query));
+  $('studio-agent-count').textContent = `${data.agents.length} ${data.agents.length === 1 ? 'agent' : 'agents'} in this workspace`;
+  if (!agents.length) {
+    $('studio-agents').replaceChildren(el('p', {
+      className: 'empty',
+      textContent: data.agents.length ? 'No agents match that search.' : 'No agents yet. Start with a short description above.'
+    }));
+    return;
+  }
+  $('studio-agents').replaceChildren(...agents.map((item) => {
+    const edit = el('button', { type: 'button', className: 'plain', textContent: 'Edit agent' });
+    edit.dataset.agentId = item.id;
+    return el('article', { className: 'studio-agent-card' },
+      el('div', { className: 'studio-agent-mark', textContent: item.name.trim().charAt(0).toUpperCase() || 'A' }),
+      el('div', { className: 'studio-agent-info' },
+        el('h3', { textContent: item.name }),
+        el('p', { textContent: item.business }),
+        el('span', { className: 'agent-language', textContent: data.languages[item.language] ?? item.language })),
+      edit);
+  }));
+}
+
+function startNewAgent() {
+  if (!leaveOk()) return false;
+  openAgent({
+    name: '', business: '', language: 'en-IN', voice: '', fields: [],
+    welcome: 'Namaste, thank you for calling. I am an AI assistant. How can I help you today?',
+    prompt: `You are the AI phone assistant for [business name], which [what it does].
+
+CALLER RECORD
+Caller type: {{caller_type}}
+First name: {{first_name}}
+
+KNOWN CUSTOMER (caller type is KNOWN)
+1. Use their first name and ask how you can help.
+
+UNKNOWN CUSTOMER (caller type is UNKNOWN)
+1. Ask for their name, then what they need.
+2. If they are interested, ask if the team may call them back, and when.
+
+COMPANY INFORMATION
+- [services, prices, opening hours]
+
+RULES
+- Use only the information above. If you do not know, say so and offer a call back.
+- Never ask for card numbers, OTPs, passwords or Aadhaar numbers.
+- If asked, say clearly that you are an AI assistant.`
+  });
+  changed();
+  form.name.focus();
+  return true;
+}
+
+function createAgentFromBrief() {
+  const brief = $('studio-brief').value.trim();
+  if (!startNewAgent()) return;
+  if (brief) {
+    form.prompt.value = form.prompt.value.replace('[what it does]', brief);
+    changed();
+  }
+  location.hash = 'agents';
+}
+
+function editStudioAgent(event) {
+  const button = event.target.closest('[data-agent-id]');
+  if (!button) return;
+  const next = data.agents.find((item) => item.id === button.dataset.agentId);
+  if (next && leaveOk()) {
+    openAgent(next);
+    location.hash = 'agents';
+  }
+}
+
 function openAgent(next) {
   agent = next;
   for (const key of ['name', 'business', 'language', 'welcome', 'prompt']) form[key].value = agent[key];
@@ -137,6 +295,8 @@ async function saveAgent() {
   unsaved = false;
   $('agent-state').textContent = 'Saved';
   drawAgentPicker();
+  drawStudioAgents();
+  drawDashboard();
 }
 
 const leaveOk = () => !unsaved || confirm('Leave without saving your changes to this agent?');
@@ -149,40 +309,18 @@ $('agent-pick').onchange = () => {
   const next = data.agents.find((a) => a.id === $('agent-pick').value);
   if (next && leaveOk()) openAgent(next); else drawAgentPicker();
 };
-$('agent-new').onclick = () => {
-  if (!leaveOk()) return;
-  openAgent({
-    name: '', business: '', language: 'en-IN', voice: '', fields: [],
-    welcome: 'Namaste, thank you for calling. I am an AI assistant. How can I help you today?',
-    prompt: `You are the AI phone assistant for [business name], which [what it does].
-
-CALLER RECORD
-Caller type: {{caller_type}}
-First name: {{first_name}}
-
-KNOWN CUSTOMER (caller type is KNOWN)
-1. Use their first name and ask how you can help.
-
-UNKNOWN CUSTOMER (caller type is UNKNOWN)
-1. Ask for their name, then what they need.
-2. If they are interested, ask if the team may call them back, and when.
-
-COMPANY INFORMATION
-- [services, prices, opening hours]
-
-RULES
-- Use only the information above. If you do not know, say so and offer a call back.
-- Never ask for card numbers, OTPs, passwords or Aadhaar numbers.
-- If asked, say clearly that you are an AI assistant.`
-  });
-  changed();
-  form.name.focus();
-};
+$('agent-new').onclick = startNewAgent;
+$('studio-build').onclick = createAgentFromBrief;
+$('studio-new').onclick = () => { if (startNewAgent()) location.hash = 'agents'; };
+$('studio-search').addEventListener('input', drawStudioAgents);
+$('studio-agents').addEventListener('click', editStudioAgent);
 $('agent-delete').onclick = () => run($('agent-delete'), async () => {
   if (!confirm(`Delete ${agent.name}? This cannot be undone.`)) return;
   await api('DELETE', `agents/${agent.id}`);
   data.agents = data.agents.filter((a) => a.id !== agent.id);
   openAgent(data.agents[0]);
+  drawStudioAgents();
+  drawDashboard();
   notify('Agent deleted.');
 });
 window.speechSynthesis?.addEventListener?.('voiceschanged', () => { if (agent) drawVoices(); });
@@ -303,6 +441,7 @@ async function endCall() {
     if (result.lead) data.leads = (await api('GET', 'start')).leads;
     drawCalls();
     drawLeads();
+    drawDashboard();
     note(`${result.lead ? 'Saved as a new lead.' : 'Call saved.'} ${result.call.summary}`, Boolean(result.call.needsReview));
   } catch (error) {
     note(error.message, true);
@@ -343,11 +482,34 @@ $('customer-file').onchange = async (event) => {
 };
 
 function drawCalls() {
+  const search = $('call-search').value.trim().toLocaleLowerCase();
+  const selectedAgent = $('call-agent-filter').value;
+  const selectedPeriod = Number($('call-period-filter').value);
+  const agentNames = [...new Set([...data.agents.map((item) => item.name), ...data.calls.map((item) => item.agent)].filter(Boolean))];
+  $('call-agent-filter').replaceChildren(new Option('All agents', ''), ...agentNames.map((name) => new Option(name, name)));
+  $('call-agent-filter').value = agentNames.includes(selectedAgent) ? selectedAgent : '';
+  const cutoff = selectedPeriod ? Date.now() - selectedPeriod * 24 * 60 * 60 * 1000 : 0;
+  const calls = data.calls.filter((item) => {
+    if (selectedAgent && item.agent !== selectedAgent) return false;
+    const time = new Date(item.time).getTime();
+    if (cutoff && (Number.isNaN(time) || time < cutoff)) return false;
+    if (!search) return true;
+    const transcript = (item.turns ?? []).map((turn) => turn.text).join(' ');
+    return [item.name, item.phone, item.agent, item.reason, item.summary, transcript]
+      .some((value) => String(value ?? '').toLocaleLowerCase().includes(search));
+  });
+  $('calls-result-count').textContent = data.calls.length
+    ? `Showing ${calls.length} of ${data.calls.length} calls`
+    : '';
   if (!data.calls.length) {
     $('call-list').replaceChildren(el('p', { className: 'empty', textContent: 'No calls yet. Open Agents and start a test call.' }));
     return;
   }
-  $('call-list').replaceChildren(...data.calls.map((c) => {
+  if (!calls.length && data.calls.length) {
+    $('call-list').replaceChildren(el('p', { className: 'empty', textContent: 'No calls match these filters. Try changing your search or date range.' }));
+    return;
+  }
+  $('call-list').replaceChildren(...calls.map((c) => {
     const facts = [['Phone', c.phone], ['Agent', c.agent], ['Reason', c.reason], ['Call back time', c.callBackTime], ...Object.entries(c.details)];
     return el('details', {},
       el('summary', {}, el('b', { textContent: c.name || 'Unknown name' }), `, ${c.customerType.toLowerCase()} customer, ${when(c.time)}, ${clock(c.seconds)}`,
@@ -356,6 +518,9 @@ function drawCalls() {
       el('div', { className: 'transcript' }, ...c.turns.map((t) => turnNode(t.who, t.text))));
   }));
 }
+$('call-search').addEventListener('input', drawCalls);
+$('call-agent-filter').addEventListener('change', drawCalls);
+$('call-period-filter').addEventListener('change', drawCalls);
 
 function drawLeads() {
   if (!data.leads.length) {
@@ -368,6 +533,7 @@ function drawLeads() {
     status.value = lead.status;
     status.onchange = () => run(status, async () => {
       try { lead.status = (await api('PUT', `leads/${lead.id}`, { status: status.value })).status; } finally { status.value = lead.status; }
+      drawDashboard();
     });
     return el('tr', {}, el('td', { textContent: lead.name || 'Not given' }), el('td', { textContent: lead.phone, className: 'phone' }),
       ...extra.map((k) => el('td', { textContent: lead.details[k] ?? '' })), el('td', { textContent: lead.callBackTime }),
@@ -421,5 +587,7 @@ try {
   drawCalls();
   drawLeads();
   drawSettings();
+  drawStudioAgents();
+  drawDashboard();
   showPage();
 } catch (error) { notify(error.message, true); }

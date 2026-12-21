@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Nithin Business builds practical browser-based voice AI tools for customer conversations and lead follow-up.">
+  <title>Nithin Business | Voice AI Portfolio</title>
+  <link rel="stylesheet" href="portfolio.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="wordmark" href="#home" aria-label="Nithin Business home">NITHIN <span>BUSINESS</span></a>
+    <nav aria-label="Portfolio navigation">
+      <a href="#capabilities">Capabilities</a>
+      <a href="#architecture">How it works</a>
+      <a href="#roadmap">Roadmap</a>
+      <a class="header-cta" href="/">Open the demo</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="hero-copy">
+        <p class="eyebrow">VOICE AI · PRODUCT PORTFOLIO</p>
+        <h1>Better conversations.<br><span>Made practical.</span></h1>
+        <p class="hero-intro">Nithin Business is building Nithin Voice, a browser-based voice assistant platform that helps small businesses handle common customer conversations and follow up on interested callers.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="/">Explore the working demo</a>
+          <a class="text-link" href="#capabilities">See what it can do <span aria-hidden="true">↓</span></a>
+        </div>
+        <p class="status-note"><span class="status-dot"></span> Current release: local browser demo</p>
+      </div>
+      <aside class="hero-panel" aria-label="Product summary">
+        <div class="panel-top"><span class="panel-dot"></span><span class="panel-dot"></span><span class="panel-dot"></span><span class="panel-label">NITHIN VOICE</span></div>
+        <div class="conversation">
+          <p class="conversation-label">AGENT</p>
+          <p class="bubble agent-bubble">Hello, thank you for calling. How may I help?</p>
+          <p class="conversation-label caller-label">CALLER</p>
+          <p class="bubble caller-bubble">I’d like to know more about your service.</p>
+          <div class="conversation-footer"><span class="pulse"></span> Listening for the next turn</div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="facts" aria-label="Current product facts">
+      <div><strong>7</strong><span>language options</span></div>
+      <div><strong>2</strong><span>AI service options</span></div>
+      <div><strong>1</strong><span>local-first demo</span></div>
+    </section>
+
+    <section class="section" id="capabilities">
+      <div class="section-heading">
+        <p class="eyebrow">CURRENT CAPABILITIES</p>
+        <h2>A focused toolkit for voice-led customer support.</h2>
+        <p>The current build keeps the workflow simple: configure an assistant, try a conversation in the browser, and review the outcome.</p>
+      </div>
+      <div class="capability-grid">
+        <article class="capability-card">
+          <span class="card-number">01</span>
+          <h3>Configure an agent</h3>
+          <p>Set an agent’s name, language, voice, welcome message, instructions, and the details to capture after a call.</p>
+        </article>
+        <article class="capability-card">
+          <span class="card-number">02</span>
+          <h3>Try a voice conversation</h3>
+          <p>Use browser speech recognition and speech playback, with a text option when microphone input is unavailable.</p>
+        </article>
+        <article class="capability-card">
+          <span class="card-number">03</span>
+          <h3>Recognize existing customers</h3>
+          <p>Import a customer CSV so the assistant can use the matching caller record during a test conversation.</p>
+        </article>
+        <article class="capability-card">
+          <span class="card-number">04</span>
+          <h3>Capture follow-up leads</h3>
+          <p>Review call summaries and caller details, track lead follow-up status, and export call or lead records to Excel.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="architecture-section" id="architecture">
+      <div class="section-heading">
+        <p class="eyebrow">THE CURRENT ARCHITECTURE</p>
+        <h2>A clear path from speech to follow-up.</h2>
+        <p>Nithin Voice currently runs on one computer. Browser audio handles listening and speaking; a small Node.js server manages agent instructions, AI requests, and saved records.</p>
+      </div>
+      <div class="flow" aria-label="Conversation flow">
+        <div class="flow-step"><span>01</span><strong>Browser</strong><small>Speech recognition and playback</small></div>
+        <span class="flow-arrow" aria-hidden="true">→</span>
+        <div class="flow-step"><span>02</span><strong>Nithin Voice</strong><small>Node.js conversation server</small></div>
+        <span class="flow-arrow" aria-hidden="true">→</span>
+        <div class="flow-step"><span>03</span><strong>AI service</strong><small>Google Gemini or Groq</small></div>
+        <span class="flow-arrow" aria-hidden="true">→</span>
+        <div class="flow-step"><span>04</span><strong>Workspace</strong><small>Calls, summaries, and leads</small></div>
+      </div>
+      <p class="architecture-note">Agent settings and records are saved locally by the demo. Conversation text is sent to the selected AI provider to generate responses and call summaries.</p>
+    </section>
+
+    <section class="section roadmap-section" id="roadmap">
+      <div class="section-heading">
+        <p class="eyebrow">NEXT STEPS</p>
+        <h2>Built in stages, with a realistic roadmap.</h2>
+        <p>The current release is a working local prototype—not a hosted contact-centre service. These items are future work, not available features.</p>
+      </div>
+      <div class="roadmap-grid">
+        <article><span>PLANNED</span><h3>Connect real phone calls</h3><p>Add a telephony provider and a secure, publicly reachable server before handling real inbound or outbound calls.</p></article>
+        <article><span>PLANNED</span><h3>Team access and deployment</h3><p>Design authentication, shared workspaces, hosted operations, and production data protection.</p></article>
+        <article><span>PLANNED</span><h3>More speech and AI choices</h3><p>Evaluate additional transcription, language-model, and voice providers with clear configuration and testing.</p></article>
+      </div>
+    </section>
+
+    <section class="closing">
+      <p class="eyebrow">NITHIN BUSINESS</p>
+      <h2>Practical voice automation, one useful workflow at a time.</h2>
+      <a class="button button-light" href="/">Open the Nithin Voice demo</a>
+    </section>
+  </main>
+
+  <footer>
+    <span>© Nithin Business · Nithin Voice</span>
+    <span>Portfolio describes the current local demo and planned work.</span>
+  </footer>
+</body>
+</html>
