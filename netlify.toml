@@ -1,0 +1,6 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+# Plain HTML, CSS and JavaScript with no framework and no npm dependencies,
+# so there is nothing to compile. Netlify publishes the browser files as they are.
+[build]
+  publish = "public"
